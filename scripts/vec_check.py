@@ -29,7 +29,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE = os.path.dirname(ROOT)
-SRC_DIRS = [os.path.join(ENGINE, "src")] + [os.path.join(ROOT, d) for d in ("game", "mygame")]
+SRC_DIRS = [os.path.join(ENGINE, "src")] + [os.path.join(ROOT, d) for d in ("game", "mygame", "sandbox")]
 CMAKE = os.environ.get("CMAKE", r"G:\Cmake\bin\cmake.exe")
 
 MARKER = re.compile(r'VEC_HOT\("([^"]+)"\)')
