@@ -56,7 +56,7 @@ void GravitySystem::SimulateGravity(ObjectManager* om, SceneData* scene, float s
 
     // Проход 2 — притягиваемые: сначала скорость по каждому источнику, потом интеграция позиций.
     // Два отдельных цикла без ветвлений и с колонками в локальных __restrict — только в такой
-    // форме тело векторизуется (замерено на 800k, sandbox/GravityVecProbe.cpp). Поэтому и обход —
+    // форме тело векторизуется (замерено на 800k). Поэтому и обход —
     // ForEachArchetype: поэлементная форма ForEach невекторизуема в принципе.
     const std::vector<GravitySource>& sources = gravity_sources;
     om->ForEachArchetype<Positions, Velocities>(scene,

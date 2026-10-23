@@ -13,7 +13,7 @@
 C5001 ("векторизирован") и ни одного C5002.
 
 Важно про "ни одного": отчёт печатается по разу на каждый контекст инлайна, и они
-расходятся. У замера V14 из sandbox/GravityVecProbe.cpp было четыре отказа и один
+расходятся. У одного из замеров гравитационного шага было четыре отказа и один
 успех — и по времени он оказался скалярным. Поэтому правило именно такое.
 
 Запуск:
@@ -29,7 +29,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE = os.path.dirname(ROOT)
-SRC_DIRS = [os.path.join(ENGINE, "src")] + [os.path.join(ROOT, d) for d in ("game", "mygame", "sandbox")]
+SRC_DIRS = [os.path.join(ENGINE, "src")] + [os.path.join(ROOT, d) for d in ("game", "mygame")]
 CMAKE = os.environ.get("CMAKE", r"G:\Cmake\bin\cmake.exe")
 
 MARKER = re.compile(r'VEC_HOT\("([^"]+)"\)')

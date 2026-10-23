@@ -2,7 +2,6 @@
 .idea/
 __pycache__/
 
-game/saved_scene/scene1M/
 
 scripts/model_loader/venv/
 scripts/texture_packer/venv/
