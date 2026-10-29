@@ -106,7 +106,7 @@ void SandboxScene::BuildUI(EngineContext* ctx)
 
     // Две текстовые строки (intrinsic-размер из метрик шрифта).
     UIStyle textS;
-    ui->Text(panel, textS, "Hello U Hello U Hello U Hello\n U Hello U Hello U Hello UI",    uimat, quad, uifont, fm);
+    ui->Text(panel, textS, "Hello U Hello U Hello U Hello\nNew line",    uimat, quad, uifont, fm);
     ui->Text(panel, textS, "Yoga layout", uimat, quad, uifont, fm);
 
     // Кнопка на материале с ДВУМЯ albedo-вариантами (m_hover из манифеста сцены).
