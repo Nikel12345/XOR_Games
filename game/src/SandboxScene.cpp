@@ -86,11 +86,11 @@ void SandboxScene::BuildUI(EngineContext* ctx)
 {
     // --- UI: декларативное дерево через Yoga (flex-раскладка → энтити). Строим ПОСЛЕ LoadScene, в
     //     активной сцене. Engine::PrepareFunc зовёт ui->Emit каждый кадр (пересчёт по dirty). ---
-    FontData* uifont = ctx->GetFontManager()->GetFont("default");
+    FontManager*  fm     = ctx->GetFontManager();
+    const FontId  uifont = fm->FontIdOf("default");
     if (!uifont) return;
 
     UI_Yoga*      ui    = ctx->GetUIYoga();
-    FontManager*  fm    = ctx->GetFontManager();
     // Ассеты узла — по имени (как в Renderable); резолвит их сборка батчей.
     const std::string uimat = "ui_mat";
     const std::string quad  = "ui_quad";
