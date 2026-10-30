@@ -5,15 +5,12 @@
     ui      { flex-direction: column; justify-content: flex-end; align-items: center; }
     text    { font-family: default; material: ui_mat; }
     .panel  { material: ui_mat; flex-direction: column; align-items: center;
-              padding: 1px; gap: 8px; margin: 160px; }
-    /* Материал с двумя albedo-вариантами (m_hover из манифеста сцены). Переключения пока нет: узел
-       показывает вариант 0 и проверяет, что вариативный материал в UI-проходе рисуется как обычный.
-       Размер задан явно: у бокса без детей своего размера нет, при auto он схлопнется. */
+              padding: 10px; gap: 8px; margin: 160px; }
     .button { material: m_hover; width: 256px; height: 74px; }
   </style>
 
   <box id="panel" class="panel">
-    <text>Hello U Hello U Hello U Hello<br/>New line</text>
+    <text>First line<br/>New line</text>
     <text>Yoga layout</text>
     <box id="hover_button" class="button"/>
   </box>
