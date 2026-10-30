@@ -6,7 +6,7 @@
 #include "ModelManager.h"
 #include "MaterialManager.h"
 #include "FontManager.h"
-#include "UI_Yoga.h"
+#include "UI_Manager.h"
 #include "PositionStructure.h"
 #include "Colliders.h"
 #include "DebugColliderSystem.h"
@@ -90,19 +90,19 @@ void SandboxScene::BuildUI(EngineContext* ctx)
     const FontId  uifont = fm->FontIdOf("default");
     if (!uifont) return;
 
-    UI_Yoga*      ui    = ctx->GetUIYoga();
+    UI_Manager*   ui    = ctx->GetUIManager();
     // Ассеты узла — по имени (как в Renderable); резолвит их сборка батчей.
     const std::string uimat = "ui_mat";
     const std::string quad  = "ui_quad";
 
     // Экран: колонка, дети прижаты к низу и по центру по горизонтали.
     UIStyle screen; screen.dir = UIDir::Column; screen.justify = UIJustify::End; screen.align = UIAlign::Center;
-    UI_Yoga::Node root = ui->Root(screen);
+    UI_Manager::Node root = ui->Root(screen);
 
     // Панель у нижнего края: колонка, внутренний отступ + зазор между строками, по центру.
     UIStyle panelS; panelS.dir = UIDir::Column; panelS.align = UIAlign::Center;
     panelS.padding = 1.0f; panelS.gap = 8.0f; panelS.margin = 160.0f;
-    UI_Yoga::Node panel = ui->Box(root, panelS, uimat, quad);
+    UI_Manager::Node panel = ui->Box(root, panelS, uimat, quad);
 
     // Две текстовые строки (intrinsic-размер из метрик шрифта).
     UIStyle textS;
