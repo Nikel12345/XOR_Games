@@ -1,9 +1,13 @@
-<!-- UI песочницы: панель у нижнего края экрана — позиция курсора, строка текста, кнопка и её
-     состояние. Переменные пишут Game::UpdateCursorText и Game::UpdateUIHover. -->
+<!-- UI песочницы: панель у нижнего края экрана — позиция курсора, строка текста, подсказка, видная
+     при наведении на кнопку, кнопка и её состояние. Переменные пишут Game::UpdateCursorText и
+     Game::UpdateUIHover. Подсказка стоит над кнопкой: панель прижата к низу и растёт вверх, поэтому
+     появление подсказки сдвигает только то, что выше неё. Ниже кнопки она сдвигала бы кнопку из-под
+     курсора, и наведение мигало бы. -->
 <ui>
   <var name="button_state" default="idle"/>
   <var name="cursor_x" default="0"/>
   <var name="cursor_y" default="0"/>
+  <var name="hint_display" default="none"/>
 
   <style>
     *       { quad: ui_quad; }
@@ -17,6 +21,7 @@
   <box id="panel" class="panel">
     <text>X: {{cursor_x}} Y: {{cursor_y}}<br/>New line</text>
     <text>Yoga layout</text>
+    <text id="hint" style="display: {{hint_display}}">Hint: the cursor is on the button</text>
     <box id="hover_button" class="button"/>
     <text>Button: {{button_state}}</text>
   </box>

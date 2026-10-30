@@ -34,6 +34,7 @@ private:
 	UIVarId button_state_var;
 	UIVarId cursor_x_var;
 	UIVarId cursor_y_var;
+	UIVarId hint_display_var;
 
 	float width;
 	float height;

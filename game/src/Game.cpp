@@ -88,6 +88,7 @@ SDL_AppResult Game::MainInit()
     button_state_var = ctx->GetUIManager()->InternVar("button_state");
     cursor_x_var     = ctx->GetUIManager()->InternVar("cursor_x");
     cursor_y_var     = ctx->GetUIManager()->InternVar("cursor_y");
+    hint_display_var = ctx->GetUIManager()->InternVar("hint_display");
 
     objectManager->CreateScene(kGravityScene);
     ctx->RegisterSceneGenerator(kGravityScene, [this] { GravityScene::CreateModels(ctx); });
@@ -115,6 +116,7 @@ void Game::UpdateUIHover()
     if (Entity entity = 0; ui->GetNodeEntity(button, entity))
         ctx->SetEntityTextureVariant(entity, 0, TextureSlotRole::Albedo, hovered ? 1u : 0u);
     ui->SetVar(button_state_var, hovered ? "hover" : "idle");
+    ui->SetVar(hint_display_var, hovered ? "flex" : "none");
 }
 
 void Game::UpdateCursorText()
