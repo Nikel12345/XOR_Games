@@ -5,6 +5,7 @@
 #include "GravitySystem.h"
 #include "GravityCenterDataModule.h"
 #include "GravitationalLensDataModule.h"
+#include "ResourceId.h"
 
 class Game {
 public:
@@ -24,12 +25,15 @@ private:
 	std::vector<SDL_Scancode> held_keys_scratch;
 
 	void UpdateKeyboardControls();
-	// Наведение курсора на UI: пересечение курсора с ректом узла → второй albedo, иначе первый.
 	void UpdateUIHover();
+	void UpdateCursorText();
 
 	GravitySystem gravity;
 	GravityCenterDataModule gravity_center_data;
 	GravitationalLensDataModule gravitational_lens_data;
+	UIVarId button_state_var;
+	UIVarId cursor_x_var;
+	UIVarId cursor_y_var;
 
 	float width;
 	float height;

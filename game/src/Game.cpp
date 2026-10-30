@@ -15,6 +15,7 @@
 #include "MaterialParams.h"
 #include "PositionStructure.h"
 #include "UI_DataModule.h"
+#include "UI_Manager.h"
 #include "Engine.h"
 // Свой тип params регистрируется отсюда же одной записью, движок для этого не правится:
 //   ParamsSpecRegistry::Materials().Register(MakeParamsSpec<MyParams>("MyType", {...}));
@@ -84,6 +85,10 @@ SDL_AppResult Game::MainInit()
 		ctx->SetMaterialParams(ui_mat, "UI", UIMaterialParams{ { 0.10f, 0.10f, 0.15f, 1.0f }, { 1.0f, 0.85f, 0.2f, 1.0f }, 1.0f, 0.0f });
 	}
 
+    button_state_var = ctx->GetUIManager()->InternVar("button_state");
+    cursor_x_var     = ctx->GetUIManager()->InternVar("cursor_x");
+    cursor_y_var     = ctx->GetUIManager()->InternVar("cursor_y");
+
     objectManager->CreateScene(kGravityScene);
     ctx->RegisterSceneGenerator(kGravityScene, [this] { GravityScene::CreateModels(ctx); });
     ctx->RegisterSceneDestructor(kGravityScene, [this] { GravityScene::DeleteModels(ctx); });
@@ -98,56 +103,31 @@ SDL_AppResult Game::MainInit()
     return SDL_APP_CONTINUE;
 }
 
-// Наведение на UI. Дерево Yoga раскладывает узлы в NDC и кладёт рект прямо в Positions
-// (центрированный юнит-квад разложен матрицей: диагональ = масштаб, 4-й столбец = центр, см. UI_Manager::Emit),
-// поэтому проверка попадания — это сравнение курсора с [w - x/2, w + x/2] x [d - b/2, d + b/2], без обратной
-// математики и без обращения к раскладке.
-//
-// Курсор нормируем ОКНОМ, а не render-разрешением: рект узла уже в NDC (Emit поделил на своё),
-// а картинка растягивается на окно — NDC у них общий, и расхождение render/window сюда не течёт.
-//
-// Состояния переписываются КАЖДЫЙ кадр, и это не расточительство: буфер состояний и так
-// заливается целиком каждый кадр, а запись нуля стирает запись — не-наведённые узлы из буфера
-// уходят сами. Зовётся с sim-потока, поэтому пишем через EngineContext напрямую, без команды
-// (команда — это вход для UI-потока, у неё аллокация и кадр задержки).
+// Вариант текстуры пишется каждый тик, а не только при смене наведения: Emit пересоздаёт энтити узлов
+// на структурной правке UI (и по кнопке Load), и у новой энтити вариант снова нулевой. Зовётся с
+// sim-потока, поэтому пишем через EngineContext напрямую, без команды (команда — это вход для
+// UI-потока, у неё аллокация и кадр задержки).
 void Game::UpdateUIHover()
 {
-    SceneData* scene = objectManager->GetActiveScene();
-    if (!scene) return;
-    const float ww = engine->GetWindowWidth(), wh = engine->GetWindowHeight();
-    if (ww <= 0.0f || wh <= 0.0f) return;
+    UI_Manager* ui = ctx->GetUIManager();
+    const UI_Manager::Node button = ui->FindNode("hover_button");
+    const bool hovered = ui->NodeContains(button, input->MouseX(), input->MouseY());
+    if (Entity entity = 0; ui->GetNodeEntity(button, entity))
+        ctx->SetEntityTextureVariant(entity, 0, TextureSlotRole::Albedo, hovered ? 1u : 0u);
+    ui->SetVar(button_state_var, hovered ? "hover" : "idle");
+}
 
-    const float nx = 2.0f * input->MouseX() / ww - 1.0f;
-    const float ny = 1.0f - 2.0f * input->MouseY() / wh;   // y вниз в окне → вверх в NDC
-
-    MaterialManager* mm = ctx->GetMaterialManager();
-    objectManager->ForEach<Positions, UIComponent, Renderable>(scene,
-        [&](Entity e, SoAElement<Positions> pos, UIComponent&, SoAElement<Renderable> rend)
-    {
-        const std::vector<MaterialSlot>& parts = rend.container().materials[rend.i()];
-        Positions& P = pos.container();
-        const size_t i = pos.i();
-        const float x0 = P.w[i] - 0.5f * P.x[i], x1 = P.w[i] + 0.5f * P.x[i];
-        const float y0 = P.d[i] - 0.5f * P.b[i], y1 = P.d[i] + 0.5f * P.b[i];
-        const bool hit = (nx >= x0 && nx <= x1 && ny >= y0 && ny <= y1);
-
-        for (uint32_t k = 0; k < parts.size(); ++k) {
-            // Узлы на невариативном материале (текст, фон панели) пропускаем: писать им состояние
-            // значило бы затащить их в буфер состояний ради значения, которое шейдер всё равно
-            // сожмёт клампом в дефолт.
-            const Material* mat = mm->GetMaterial(parts[k].per_lod[0]);
-            if (!mat) continue;
-            auto tit = mat->textures.find(TextureSlotRole::Albedo);
-            if (tit == mat->textures.end() || tit->second.size() < 2) continue;
-
-            ctx->SetEntityTextureVariant(e, k, TextureSlotRole::Albedo, hit ? 1u : 0u);
-        }
-    });
+void Game::UpdateCursorText()
+{
+    UI_Manager* ui = ctx->GetUIManager();
+    ui->SetVar(cursor_x_var, safe_sint32(input->MouseX()));
+    ui->SetVar(cursor_y_var, safe_sint32(input->MouseY()));
 }
 
 SDL_AppResult Game::MainIterate()
 {
     UpdateUIHover();
+    UpdateCursorText();
     input->DrainKeyEvents(key_events_scratch);
 
     Camera* camera = cameraManager->GetActiveCamera();

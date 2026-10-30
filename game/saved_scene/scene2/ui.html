@@ -1,5 +1,10 @@
-<!-- UI песочницы: панель у нижнего края экрана, две строки текста и кнопка. -->
+<!-- UI песочницы: панель у нижнего края экрана — позиция курсора, строка текста, кнопка и её
+     состояние. Переменные пишут Game::UpdateCursorText и Game::UpdateUIHover. -->
 <ui>
+  <var name="button_state" default="idle"/>
+  <var name="cursor_x" default="0"/>
+  <var name="cursor_y" default="0"/>
+
   <style>
     *       { quad: ui_quad; }
     ui      { flex-direction: column; justify-content: flex-end; align-items: center; }
@@ -10,8 +15,9 @@
   </style>
 
   <box id="panel" class="panel">
-    <text>First line<br/>New line</text>
+    <text>X: {{cursor_x}} Y: {{cursor_y}}<br/>New line</text>
     <text>Yoga layout</text>
     <box id="hover_button" class="button"/>
+    <text>Button: {{button_state}}</text>
   </box>
 </ui>
