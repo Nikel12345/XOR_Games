@@ -5,8 +5,6 @@
 #include "BaseComponents.h"
 #include "ModelManager.h"
 #include "MaterialManager.h"
-#include "FontManager.h"
-#include "UI_Manager.h"
 #include "PositionStructure.h"
 #include "Colliders.h"
 #include "DebugColliderSystem.h"
@@ -80,41 +78,4 @@ void SandboxScene::DeleteModels(EngineContext* ctx)
 {
     ModelManager* modelManager = ctx->GetModelManager();
     modelManager->DeleteModel(modelManager->ModelIdOf("two_quads"), NameSlot::Release);
-}
-
-void SandboxScene::BuildUI(EngineContext* ctx)
-{
-    // --- UI: декларативное дерево через Yoga (flex-раскладка → энтити). Строим ПОСЛЕ LoadScene, в
-    //     активной сцене. Engine::PrepareFunc зовёт ui->Emit каждый кадр (пересчёт по dirty). ---
-    FontManager*  fm     = ctx->GetFontManager();
-    const FontId  uifont = fm->FontIdOf("default");
-    if (!uifont) return;
-
-    UI_Manager*   ui    = ctx->GetUIManager();
-    // Ассеты узла — по имени (как в Renderable); резолвит их сборка батчей.
-    const std::string uimat = "ui_mat";
-    const std::string quad  = "ui_quad";
-
-    // Экран: колонка, дети прижаты к низу и по центру по горизонтали.
-    UIStyle screen; screen.dir = UIDir::Column; screen.justify = UIJustify::End; screen.align = UIAlign::Center;
-    UI_Manager::Node root = ui->Root(screen);
-
-    // Панель у нижнего края: колонка, внутренний отступ + зазор между строками, по центру.
-    UIStyle panelS; panelS.dir = UIDir::Column; panelS.align = UIAlign::Center;
-    panelS.padding = 1.0f; panelS.gap = 8.0f; panelS.margin = 160.0f;
-    UI_Manager::Node panel = ui->Box(root, panelS, uimat, quad);
-
-    // Две текстовые строки (intrinsic-размер из метрик шрифта).
-    UIStyle textS;
-    ui->Text(panel, textS, "Hello U Hello U Hello U Hello\nNew line",    uimat, quad, uifont, fm);
-    ui->Text(panel, textS, "Yoga layout", uimat, quad, uifont, fm);
-
-    // Кнопка на материале с ДВУМЯ albedo-вариантами (m_hover из манифеста сцены).
-    // Переключения пока нет: узел показывает дефолт (вариант 0). Смысл узла — проверка,
-    // что вариативный материал в UI-проходе рисуется как обычный.
-    // Размер задан в px явно: у Box нет интринсика (в отличие от Text), при Auto он схлопнется.
-    UIStyle btnS;
-    btnS.wmode = UISize::Points; btnS.w = 256.0f;
-    btnS.hmode = UISize::Points; btnS.h = 74.0f;
-    ui->Box(panel, btnS, "m_hover", quad);
 }

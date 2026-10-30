@@ -92,7 +92,6 @@ SDL_AppResult Game::MainInit()
     ctx->RegisterSceneGenerator(kSandboxScene, [this] { SandboxScene::CreateModels(ctx); });
     ctx->RegisterSceneDestructor(kSandboxScene, [this] { SandboxScene::DeleteModels(ctx); });
     ctx->RegisterSceneGenerator(kSandboxScene, [this] { SandboxScene::CreateDebugColliders(ctx, kSandboxScene); });
-    ctx->RegisterSceneGenerator(kSandboxScene, [this] { SandboxScene::BuildUI(ctx); });
 
     ctx->LoadScene(kStartScene);
 
