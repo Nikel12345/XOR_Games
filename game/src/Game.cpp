@@ -83,12 +83,21 @@ SDL_AppResult Game::MainInit()
 		// Посадку/размер теперь считает Yoga (rect узла), поэтому text_height/anchor нейтральны
 		// (1,0) — шейдер просто заливает узел текстом. Цвета: тёмный фон + золотой текст.
 		ctx->SetMaterialParams(ui_mat, "UI", UIMaterialParams{ { 0.10f, 0.10f, 0.15f, 1.0f }, { 1.0f, 0.85f, 0.2f, 1.0f }, 1.0f, 0.0f });
+
+		Material* slot_mat = ctx->CreateMaterial("ui_slot_mat",
+			{ { TextureSlotRole::Albedo, { "default_albedo" } } }, { "UI" }, ResourceTag::CodeOwned);
+		ctx->SetMaterialParams(slot_mat, "UI", UIMaterialParams{ { 0.35f, 0.35f, 0.35f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, 1.0f, 0.0f });
+		Material* frame_mat = ctx->CreateMaterial("ui_frame_mat",
+			{ { TextureSlotRole::Albedo, { "default_albedo" } } }, { "UI" }, ResourceTag::CodeOwned);
+		ctx->SetMaterialParams(frame_mat, "UI", UIMaterialParams{ { 1.0f, 0.85f, 0.2f, 1.0f }, { 1.0f, 0.85f, 0.2f, 1.0f }, 1.0f, 0.0f });
 	}
 
     button_state_var = ctx->GetUIManager()->InternVar("button_state");
     cursor_x_var     = ctx->GetUIManager()->InternVar("cursor_x");
     cursor_y_var     = ctx->GetUIManager()->InternVar("cursor_y");
     hint_display_var = ctx->GetUIManager()->InternVar("hint_display");
+    slots_var        = ctx->GetUIManager()->InternVar("slots");
+    slot_frame_var   = ctx->GetUIManager()->InternVar("slot_frame");
 
     objectManager->CreateScene(kGravityScene);
     ctx->RegisterSceneGenerator(kGravityScene, [this] { GravityScene::CreateModels(ctx); });
@@ -126,11 +135,27 @@ void Game::UpdateCursorText()
     ui->SetVar(cursor_y_var, safe_sint32(input->MouseY()));
 }
 
+void Game::UpdateHotbar()
+{
+    if (!UI_ImGui::WantCaptureKeyboard())
+        for (const InputManager::KeyEvent& event : key_events_scratch)
+            if (event.down && event.scancode >= SDL_SCANCODE_1 && event.scancode <= SDL_SCANCODE_9)
+                hotbar_slots = 1 + safe_i_u32(event.scancode - SDL_SCANCODE_1);
+
+    UI_Manager* ui = ctx->GetUIManager();
+    ui->SetVar(slots_var, hotbar_slots);
+    for (uint32_t slot = 0; slot < hotbar_slots; ++slot) {
+        const bool hovered = ui->NodeContains(ui->FindNode("slot", { slot }), input->MouseX(), input->MouseY());
+        ui->SetVar(slot_frame_var, { slot }, hovered ? "flex" : "none");
+    }
+}
+
 SDL_AppResult Game::MainIterate()
 {
     UpdateUIHover();
     UpdateCursorText();
     input->DrainKeyEvents(key_events_scratch);
+    UpdateHotbar();
 
     Camera* camera = cameraManager->GetActiveCamera();
     // Снимаем один раз на тик: внутри тика ответ редактора не меняется (его кадр идёт на

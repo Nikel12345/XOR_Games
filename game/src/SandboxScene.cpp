@@ -72,10 +72,24 @@ void SandboxScene::CreateModels(EngineContext* ctx)
                                 vbase + 0, vbase + 2, vbase + 3 });
         }
     }, AnchorShift::Keep, ResourceTag::CodeOwned);
+
+    // --- "ui_frame": рамка слота UI песочницы — кольцо в единичном квадрате, центр сдвигает AnchorShift, как у
+    // ui_quad. Толщина задана долей стороны, поэтому растёт вместе с узлом. ---
+    ctx->CreateModel<PosUVNormal>("ui_frame", [](std::vector<PosUVNormal>& v, std::vector<Uint32>& i) {
+        constexpr float t = 0.08f;
+        const float corners[8][2] = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 },
+                                      { t, t }, { 1 - t, t }, { 1 - t, 1 - t }, { t, 1 - t } };
+        for (const auto& c : corners) v.push_back({ c[0], c[1], 0.0f,  c[0], 1.0f - c[1],  0,0,1,  1,0,0 });
+        for (Uint32 side = 0; side < 4; ++side) {
+            const Uint32 outer0 = side, outer1 = (side + 1) % 4, inner0 = 4 + side, inner1 = 4 + (side + 1) % 4;
+            i.insert(i.end(), { outer0, outer1, inner1,  outer0, inner1, inner0 });   // CCW, как ui_quad
+        }
+    }, AnchorShift::Center, ResourceTag::CodeOwned);
 }
 
 void SandboxScene::DeleteModels(EngineContext* ctx)
 {
     ModelManager* modelManager = ctx->GetModelManager();
     modelManager->DeleteModel(modelManager->ModelIdOf("two_quads"), NameSlot::Release);
+    modelManager->DeleteModel(modelManager->ModelIdOf("ui_frame"), NameSlot::Release);
 }

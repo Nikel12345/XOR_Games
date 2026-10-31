@@ -27,6 +27,7 @@ private:
 	void UpdateKeyboardControls();
 	void UpdateUIHover();
 	void UpdateCursorText();
+	void UpdateHotbar();
 
 	GravitySystem gravity;
 	GravityCenterDataModule gravity_center_data;
@@ -35,6 +36,9 @@ private:
 	UIVarId cursor_x_var;
 	UIVarId cursor_y_var;
 	UIVarId hint_display_var;
+	UIVarId slots_var;
+	UIVarId slot_frame_var;
+	uint32_t hotbar_slots = 5;
 
 	float width;
 	float height;
