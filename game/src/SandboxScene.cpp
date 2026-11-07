@@ -5,6 +5,7 @@
 #include "BaseComponents.h"
 #include "ModelManager.h"
 #include "MaterialManager.h"
+#include "MaterialParams.h"
 #include "PositionStructure.h"
 #include "Colliders.h"
 #include "DebugColliderSystem.h"
@@ -92,4 +93,27 @@ void SandboxScene::DeleteModels(EngineContext* ctx)
     ModelManager* modelManager = ctx->GetModelManager();
     modelManager->DeleteModel(modelManager->ModelIdOf("two_quads"), NameSlot::Release);
     modelManager->DeleteModel(modelManager->ModelIdOf("ui_frame"), NameSlot::Release);
+}
+
+// Материалы CodeOwned: снос сцены их не удаляет, и при повторной загрузке генератор находит прежние.
+// Параметры пишутся каждый раз, поэтому правка из инспектора живёт до перезагрузки сцены.
+void SandboxScene::CreateUIMaterials(EngineContext* ctx)
+{
+    MaterialManager* materialManager = ctx->GetMaterialManager();
+    const auto create = [ctx, materialManager](const std::string& name, const UIMaterialParams& params) {
+        Material* material = materialManager->GetMaterial(name);
+        if (!material)
+            material = ctx->CreateMaterial(name,
+                { { TextureSlotRole::Albedo, { "default_albedo" } } }, { "UI" }, ResourceTag::CodeOwned);
+        ctx->SetMaterialParams(material, "UI", params);
+    };
+
+    // UI-материал (тип UI: bg/text цвета, albedo=default_albedo). Программу "UI" создаёт движок
+    // (InitDefaultShaders) — к MainInit она уже есть.
+    // Посадку/размер теперь считает Yoga (rect узла), поэтому text_height/anchor нейтральны
+    // (1,0) — шейдер просто заливает узел текстом. Цвета: тёмный фон + золотой текст.
+    create("ui_mat",       UIMaterialParams{ { 0.10f, 0.10f, 0.15f, 1.0f }, { 1.0f, 0.85f, 0.2f, 1.0f }, 1.0f, 0.0f });
+    create("ui_slot_mat",  UIMaterialParams{ { 0.35f, 0.35f, 0.35f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, 1.0f, 0.0f });
+    create("ui_frame_mat", UIMaterialParams{ { 1.0f, 0.85f, 0.2f, 1.0f },   { 1.0f, 0.85f, 0.2f, 1.0f }, 1.0f, 0.0f });
+    create("ui_caret_mat", UIMaterialParams{ { 1.0f, 0.85f, 0.2f, 1.0f },   { 0.10f, 0.10f, 0.15f, 1.0f }, 1.0f, 0.0f });
 }

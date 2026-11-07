@@ -9,6 +9,7 @@ target_sources(Game PRIVATE
     src/GravitationalLensDataModule.cpp
     src/GravityCenterDataModule.cpp
     src/GameUpdateSet.cpp
+    src/GameUISet.cpp
     src/SandboxScene.cpp
     src/GameShaderSet.cpp
     src/GameComponents.cpp

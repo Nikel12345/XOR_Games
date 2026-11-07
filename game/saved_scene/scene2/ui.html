@@ -1,7 +1,9 @@
 <!-- UI песочницы: панель у нижнего края экрана — слоты, позиция курсора, строка текста, подсказка,
      видная при наведении на кнопку, кнопка и её состояние. Переменные пишут Game::UpdateHotbar,
-     Game::UpdateCursorText и Game::UpdateUIHover. Клавиши 1–9 задают число слотов, слот под курсором
-     обведён рамкой. Подсказка стоит над кнопкой: панель прижата к низу и растёт вверх, поэтому
+     Game::UpdateCursorText и Game::UpdateUIHover. Клавиши 1–9 задают число слотов, клик по кнопке
+     прибавляет слот, клик по слоту выбирает его. Рамкой обведены выбранный слот и слот под курсором.
+     Клик по полю начинает ввод имени, кнопка рядом с полем подтверждает его в строке под ними.
+     Подсказка стоит над кнопкой: панель прижата к низу и растёт вверх, поэтому
      появление подсказки сдвигает только то, что выше неё. Ниже кнопки она сдвигала бы кнопку из-под
      курсора, и наведение мигало бы. -->
 <ui>
@@ -11,21 +13,28 @@
   <var name="hint_display" default="none"/>
   <var name="slots" default="5"/>
   <var name="slot_frame" default="none"/>
+  <var name="name_input"/>
+  <var name="player_name" default="none"/>
 
   <style>
     *       { quad: ui_quad; }
     ui      { flex-direction: column; justify-content: flex-end; align-items: center; }
-    text    { font-family: default; material: ui_mat; }
+    text, input { font-family: default; material: ui_mat; }
+    input   { caret-quad: ui_quad; caret-material: ui_caret_mat; caret-width: 2px; caret-gap: 3px; }
     .panel  { material: ui_mat; flex-direction: column; align-items: center;
               padding: 10px; gap: 8px; margin: 160px; }
     .hotbar { flex-direction: row; gap: 8px; }
     .slot   { material: ui_slot_mat; width: 64px; height: 64px; }
     .frame  { material: ui_frame_mat; quad: ui_frame; width: 100%; height: 100%; }
     .button { material: m_hover; width: 256px; height: 74px; }
+    .name_row   { flex-direction: row; gap: 8px; }
+    .name_box   { material: ui_slot_mat; width: 320px; height: 64px; }
+    .name_field { width: 100%; height: 100%; }
+    .name_apply { material: ui_slot_mat; width: 64px; height: 64px; }
   </style>
 
   <box id="panel" class="panel">
-    <box id="hotbar" class="hotbar">
+    <box id="hotbar" class="hotbar" style="display: flex">
       <for i in range(slots)>
         <box id="slot" class="slot">
           <box class="frame" style="display: {{slot_frame[i]}}"/>
@@ -37,5 +46,12 @@
     <text id="hint" style="display: {{hint_display}}">Hint: the cursor is on the button</text>
     <box id="hover_button" class="button"/>
     <text>Button: {{button_state}}</text>
+    <box class="name_row">
+      <box class="name_box">
+        <input id="name_field" class="name_field">{{name_input}}</input>
+      </box>
+      <box id="name_apply" class="name_apply"/>
+    </box>
+    <text>Name: {{player_name}}</text>
   </box>
 </ui>

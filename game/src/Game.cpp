@@ -12,7 +12,6 @@
 #include "UI_ImGui.h"
 #include "TexturesPresets.h"
 #include "GameShaderSet.h"
-#include "MaterialParams.h"
 #include "PositionStructure.h"
 #include "UI_DataModule.h"
 #include "UI_Manager.h"
@@ -24,6 +23,7 @@
 #include "GravityScene.h"
 #include "SandboxScene.h"
 #include "GameUpdateSet.h"
+#include "GameUISet.h"
 #include "GravitationalLensPassSet.h"
 
 // Стартовая сцена: имя ОДНО и то же для ECS и для файлов — папка сцены зовётся так же
@@ -75,23 +75,6 @@ SDL_AppResult Game::MainInit()
     GameUpdateSet::SetGravitationalLensUpdater(ctx, &gravitational_lens_data);
     GravitationalLensPassSet::SetPasses(ctx, safe_f_u32(width), safe_f_u32(height), &gravitational_lens_data);
 
-	// UI-материал (тип UI: bg/text цвета, albedo=default_albedo). Программу "UI" создаёт движок
-	// (InitDefaultShaders) — к MainInit она уже есть.
-	{
-		Material* ui_mat = ctx->CreateMaterial("ui_mat",
-			{ { TextureSlotRole::Albedo, { "default_albedo" } } }, { "UI" }, ResourceTag::CodeOwned);
-		// Посадку/размер теперь считает Yoga (rect узла), поэтому text_height/anchor нейтральны
-		// (1,0) — шейдер просто заливает узел текстом. Цвета: тёмный фон + золотой текст.
-		ctx->SetMaterialParams(ui_mat, "UI", UIMaterialParams{ { 0.10f, 0.10f, 0.15f, 1.0f }, { 1.0f, 0.85f, 0.2f, 1.0f }, 1.0f, 0.0f });
-
-		Material* slot_mat = ctx->CreateMaterial("ui_slot_mat",
-			{ { TextureSlotRole::Albedo, { "default_albedo" } } }, { "UI" }, ResourceTag::CodeOwned);
-		ctx->SetMaterialParams(slot_mat, "UI", UIMaterialParams{ { 0.35f, 0.35f, 0.35f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, 1.0f, 0.0f });
-		Material* frame_mat = ctx->CreateMaterial("ui_frame_mat",
-			{ { TextureSlotRole::Albedo, { "default_albedo" } } }, { "UI" }, ResourceTag::CodeOwned);
-		ctx->SetMaterialParams(frame_mat, "UI", UIMaterialParams{ { 1.0f, 0.85f, 0.2f, 1.0f }, { 1.0f, 0.85f, 0.2f, 1.0f }, 1.0f, 0.0f });
-	}
-
     button_state_var = ctx->GetUIManager()->InternVar("button_state");
     cursor_x_var     = ctx->GetUIManager()->InternVar("cursor_x");
     cursor_y_var     = ctx->GetUIManager()->InternVar("cursor_y");
@@ -105,8 +88,10 @@ SDL_AppResult Game::MainInit()
 
     objectManager->CreateScene(kSandboxScene);
     ctx->RegisterSceneGenerator(kSandboxScene, [this] { SandboxScene::CreateModels(ctx); });
+    ctx->RegisterSceneGenerator(kSandboxScene, [this] { SandboxScene::CreateUIMaterials(ctx); });
     ctx->RegisterSceneDestructor(kSandboxScene, [this] { SandboxScene::DeleteModels(ctx); });
     ctx->RegisterSceneGenerator(kSandboxScene, [this] { SandboxScene::CreateDebugColliders(ctx, kSandboxScene); });
+    ctx->RegisterSceneGenerator(kSandboxScene, [this] { GameUISet::SetSandboxClicks(ctx, &hotbar, &player_name); });
 
     ctx->LoadScene(kStartScene);
 
@@ -137,21 +122,22 @@ void Game::UpdateCursorText()
 
 void Game::UpdateHotbar()
 {
-    if (!UI_ImGui::WantCaptureKeyboard())
+    if (!ctx->WantCaptureKeyboard())
         for (const InputManager::KeyEvent& event : key_events_scratch)
             if (event.down && event.scancode >= SDL_SCANCODE_1 && event.scancode <= SDL_SCANCODE_9)
-                hotbar_slots = 1 + safe_i_u32(event.scancode - SDL_SCANCODE_1);
+                hotbar.slots = 1 + safe_i_u32(event.scancode - SDL_SCANCODE_1);
 
     UI_Manager* ui = ctx->GetUIManager();
-    ui->SetVar(slots_var, hotbar_slots);
-    for (uint32_t slot = 0; slot < hotbar_slots; ++slot) {
+    ui->SetVar(slots_var, hotbar.slots);
+    for (uint32_t slot = 0; slot < hotbar.slots; ++slot) {
         const bool hovered = ui->NodeContains(ui->FindNode("slot", { slot }), input->MouseX(), input->MouseY());
-        ui->SetVar(slot_frame_var, { slot }, hovered ? "flex" : "none");
+        ui->SetVar(slot_frame_var, { slot }, hovered || slot == hotbar.selected_slot ? "flex" : "none");
     }
 }
 
 SDL_AppResult Game::MainIterate()
 {
+    ctx->GetUIManager()->ExecuteClicks();
     UpdateUIHover();
     UpdateCursorText();
     input->DrainKeyEvents(key_events_scratch);
@@ -160,7 +146,7 @@ SDL_AppResult Game::MainIterate()
     Camera* camera = cameraManager->GetActiveCamera();
     // Снимаем один раз на тик: внутри тика ответ редактора не меняется (его кадр идёт на
     // рендер-потоке), а игра так не зависит от того, есть ли редактор в сборке вообще.
-    const bool ui_mouse = UI_ImGui::WantCaptureMouse();
+    const bool ui_mouse = ctx->WantCaptureMouse();
 
     float wheel = input->ConsumeWheelDelta();
     if (wheel != 0.0f && !ui_mouse) {
@@ -168,8 +154,9 @@ SDL_AppResult Game::MainIterate()
     }
     mouse_x = input->MouseX();
     mouse_y = input->MouseY();
-    bool rotate = input->IsMouseButtonDown(SDL_BUTTON_LEFT) && !ui_mouse;
-    camera->RotateView(mouse_x, mouse_y, rotate);
+    camera_rotating = input->IsMouseButtonDown(SDL_BUTTON_LEFT) && (camera_rotating || !ui_mouse);
+    ctx->GetUIManager()->SetMouseEnabled(!camera_rotating);
+    camera->RotateView(mouse_x, mouse_y, camera_rotating);
 
     input->ExecuteCommands(ctx);
 
@@ -181,7 +168,7 @@ SDL_AppResult Game::MainIterate()
 
 void Game::UpdateKeyboardControls()
 {
-    if (UI_ImGui::WantCaptureMouse()) return;
+    if (ctx->WantCaptureKeyboard()) return;
 
     const float camSpeed = 0.05f;
     const float lightSpeed = 0.1f;

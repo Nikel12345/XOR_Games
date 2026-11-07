@@ -5,6 +5,7 @@
 #include "GravitySystem.h"
 #include "GravityCenterDataModule.h"
 #include "GravitationalLensDataModule.h"
+#include "GameUISet.h"
 #include "ResourceId.h"
 
 class Game {
@@ -38,10 +39,12 @@ private:
 	UIVarId hint_display_var;
 	UIVarId slots_var;
 	UIVarId slot_frame_var;
-	uint32_t hotbar_slots = 5;
+	HotbarState hotbar;
+	std::string player_name;
 
 	float width;
 	float height;
 	float mouse_x = 0;
 	float mouse_y = 0;
+	bool camera_rotating = false;
 };
