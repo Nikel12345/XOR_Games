@@ -86,6 +86,12 @@
             "conv": "AsIs"
         },
         {
+            "name": "frame2",
+            "atlas": "ui_atlas",
+            "path": "textures/buttons/frame2.png",
+            "conv": "AsIs"
+        },
+        {
             "name": "block",
             "atlas": "albedo_atlas",
             "path": "textures/blocks/hull.png",

@@ -532,6 +532,31 @@
             ]
         },
         {
+            "name": "ui_list_mat",
+            "shaders": [
+                {
+                    "name": "UINineSlice",
+                    "params_type": "UINineSlice",
+                    "params": {
+                        "tint": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ]
+                    }
+                }
+            ],
+            "textures": [
+                {
+                    "role": "Albedo",
+                    "textures": [
+                        "frame2"
+                    ]
+                }
+            ]
+        },
+        {
             "name": "iron_block",
             "shaders": [
                 {

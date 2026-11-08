@@ -116,4 +116,5 @@ void SandboxScene::CreateUIMaterials(EngineContext* ctx)
     create("ui_slot_mat",  UIMaterialParams{ { 0.35f, 0.35f, 0.35f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, 1.0f, 0.0f });
     create("ui_frame_mat", UIMaterialParams{ { 1.0f, 0.85f, 0.2f, 1.0f },   { 1.0f, 0.85f, 0.2f, 1.0f }, 1.0f, 0.0f });
     create("ui_caret_mat", UIMaterialParams{ { 1.0f, 0.85f, 0.2f, 1.0f },   { 0.10f, 0.10f, 0.15f, 1.0f }, 1.0f, 0.0f });
+    create("ui_list_text_mat", UIMaterialParams{ { 0.0f, 0.0f, 0.0f, 0.0f }, { 1.0f, 0.85f, 0.2f, 1.0f }, 1.0f, 0.0f });
 }

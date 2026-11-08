@@ -1,4 +1,6 @@
-<!-- UI песочницы: панель у нижнего края экрана — слоты, позиция курсора, строка текста, подсказка,
+<!-- UI песочницы. Слева список слотов в рамке из картинки на 9 частей: строк столько же, сколько
+     слотов, и рамка удлиняется вместе со списком, а не растягивается.
+     Панель у нижнего края экрана — слоты, позиция курсора, строка текста, подсказка,
      видная при наведении на кнопку, кнопка и её состояние. Переменные пишут Game::UpdateHotbar,
      Game::UpdateCursorText и Game::UpdateUIHover. Клавиши 1–9 задают число слотов, клик по кнопке
      прибавляет слот, клик по слоту выбирает его. Рамкой обведены выбранный слот и слот под курсором.
@@ -18,8 +20,12 @@
 
   <style>
     *       { quad: ui_quad; }
-    ui      { flex-direction: column; justify-content: flex-end; align-items: center; }
+    ui      { flex-direction: row; }
+    .side   { flex-direction: column; padding: 14px;  margin-bottom: -100px;}
+    .main   { flex-grow: 1; flex-direction: column; justify-content: flex-end; align-items: center; }
     text, input { font-family: default; material: ui_mat; }
+    .list     { material: ui_list_mat; width: 288px; padding: 52px 16px 16px 16px; }
+    .list_row { material: ui_list_text_mat; }
     input   { caret-quad: ui_quad; caret-material: ui_caret_mat; caret-width: 2px; caret-gap: 3px; }
     .panel  { material: ui_mat; flex-direction: column; align-items: center;
               padding: 10px; gap: 8px; margin: 160px; }
@@ -33,25 +39,36 @@
     .name_apply { material: ui_slot_mat; width: 64px; height: 64px; }
   </style>
 
-  <box id="panel" class="panel">
-    <box id="hotbar" class="hotbar" style="display: flex">
-      <for i in range(slots)>
-        <box id="slot" class="slot">
-          <box class="frame" style="display: {{slot_frame[i]}}"/>
-        </box>
-      </for>
-    </box>
-    <text>X: {{cursor_x}} Y: {{cursor_y}}<br/>New line</text>
-    <text>Yoga layout</text>
-    <text id="hint" style="display: {{hint_display}}">Hint: the cursor is on the button</text>
-    <box id="hover_button" class="button"/>
-    <text>Button: {{button_state}}</text>
-    <box class="name_row">
-      <box class="name_box">
-        <input id="name_field" class="name_field">{{name_input}}</input>
+
+
+  <box class="main">
+	  <box class="side">
+	    <box id="slot_list" class="list">
+	      <for i in range(slots)>
+	        <text class="list_row">Slot {{i}}</text>
+	      </for>
+	    </box>
+	  </box>
+    <box id="panel" class="panel">
+      <box id="hotbar" class="hotbar" style="display: flex">
+        <for i in range(slots)>
+          <box id="slot" class="slot">
+            <box class="frame" style="display: {{slot_frame[i]}}"/>
+          </box>
+        </for>
       </box>
-      <box id="name_apply" class="name_apply"/>
+      <text>X: {{cursor_x}} Y: {{cursor_y}}<br/>New line</text>
+      <text>Yoga layout</text>
+      <text id="hint" style="display: {{hint_display}}">Hint: the cursor is on the button</text>
+      <box id="hover_button" class="button"/>
+      <text>Button: {{button_state}}</text>
+      <box class="name_row">
+        <box class="name_box">
+          <input id="name_field" class="name_field">{{name_input}}</input>
+        </box>
+        <box id="name_apply" class="name_apply"/>
+      </box>
+      <text>Name: {{player_name}}</text>
     </box>
-    <text>Name: {{player_name}}</text>
   </box>
 </ui>

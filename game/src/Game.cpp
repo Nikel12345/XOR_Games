@@ -59,6 +59,8 @@ SDL_AppResult Game::MainInit()
         glm::vec3(0.0f, 1.0f, 0.0f)  // вектор вверх
     );
     TextureAtlas* atlas = ctx->CreateTextureAtlas("albedo_atlas", TexturePresets::AlbedoAtlas(2048, 8, 5), DefaultSamplersNames::DEFAULT_SAMPLER);
+	// Без мипов: атлас с мипами ужимает картинку при загрузке (docs/ui.md, «Картинка из 9 частей»).
+	ctx->CreateTextureAtlas("ui_atlas", TexturePresets::AlbedoAtlas(2048), DefaultSamplersNames::DEFAULT_SAMPLER);
 	// Мипы обязательны: без них (а) POM-префильтр pomBias — no-op (нет грубых уровней), (б) нормаль
 	// не сглаживается (мерцание, см. заметку про red-shift). FullMipLevels включает мип-цепочку.
 	TextureAtlas* normal_atlas   = ctx->CreateTextureAtlas("normal_atlas",   TexturePresets::NormalAtlas(2048, 5, TexturePresets::FullMipLevels(2048)),   DefaultSamplersNames::DEFAULT_SAMPLER);
@@ -122,14 +124,14 @@ void Game::UpdateCursorText()
 
 void Game::UpdateHotbar()
 {
+    UI_Manager* ui = ctx->GetUIManager();
     if (!ctx->WantCaptureKeyboard())
         for (const InputManager::KeyEvent& event : key_events_scratch)
             if (event.down && event.scancode >= SDL_SCANCODE_1 && event.scancode <= SDL_SCANCODE_9)
-                hotbar.slots = 1 + safe_i_u32(event.scancode - SDL_SCANCODE_1);
+                ui->SetVar(slots_var, 1 + safe_i_u32(event.scancode - SDL_SCANCODE_1));
 
-    UI_Manager* ui = ctx->GetUIManager();
-    ui->SetVar(slots_var, hotbar.slots);
-    for (uint32_t slot = 0; slot < hotbar.slots; ++slot) {
+    const uint32_t slots = GameUISet::HotbarSlots(*ui, slots_var);
+    for (uint32_t slot = 0; slot < slots; ++slot) {
         const bool hovered = ui->NodeContains(ui->FindNode("slot", { slot }), input->MouseX(), input->MouseY());
         ui->SetVar(slot_frame_var, { slot }, hovered || slot == hotbar.selected_slot ? "flex" : "none");
     }
