@@ -107,7 +107,7 @@ SDL_AppResult Game::MainInit()
 void Game::UpdateUIHover()
 {
     UI_Manager* ui = ctx->GetUIManager();
-    const UI_Manager::Node button = ui->FindNode("hover_button");
+    const UINodeIndex button = ui->FindNode("hover_button");
     const bool hovered = ui->NodeContains(button, input->MouseX(), input->MouseY());
     if (Entity entity = 0; ui->GetNodeEntity(button, entity))
         ctx->SetEntityTextureVariant(entity, 0, TextureSlotRole::Albedo, hovered ? 1u : 0u);
