@@ -1,5 +1,7 @@
 <!-- UI песочницы. Слева список слотов в рамке из картинки на 9 частей: строк столько же, сколько
-     слотов, и рамка удлиняется вместе со списком, а не растягивается.
+     слотов, и рамка удлиняется вместе со списком, а не растягивается. Выше 229 пикселей список
+     прокручивается колесом, а полоса справа от него показывает, какая часть строк видна. Бегунок
+     полосы светлеет под курсором и ещё сильнее, пока его тянут.
      Панель у нижнего края экрана — слоты, позиция курсора, строка текста, подсказка,
      видная при наведении на кнопку, кнопка и её состояние. Переменные пишут Game::UpdateHotbar,
      Game::UpdateCursorText и Game::UpdateUIHover. Клавиши 1–9 задают число слотов, клик по кнопке
@@ -21,11 +23,14 @@
   <style>
     *       { quad: ui_quad; }
     ui      { flex-direction: row; }
-    .side   { flex-direction: column; padding: 14px;  margin-bottom: -100px;}
+    .side   { flex-direction: row; padding: 14px;  margin-bottom: -100px;}
     .main   { flex-grow: 1; flex-direction: column; justify-content: flex-end; align-items: center; }
     text, input { font-family: default; material: ui_mat; }
     .list     { material: ui_list_mat; width: 288px; padding: 52px 16px 16px 16px; }
     .list_row { material: ui_list_text_mat; }
+    scrollbar { material: ui_mat; thumb-material: ui_frame_mat; thumb-quad: ui_quad;
+                thumb-hover-material: ui_thumb_hover_mat; thumb-active-material: ui_thumb_active_mat;
+                margin: 52px 0 16px 4px; padding: 2px; }
     input   { caret-quad: ui_quad; caret-material: ui_caret_mat; caret-width: 2px; caret-gap: 3px; }
     .panel  { material: ui_mat; flex-direction: column; align-items: center;
               padding: 10px; gap: 8px; margin: 160px; }
@@ -48,6 +53,7 @@
 	        <text class="list_row">Slot {{i}}</text>
 	      </for>
 	    </box>
+	    <scrollbar for="slot_list" style="margin-left: -32px"/>
 	  </box>
     <box id="panel" class="panel">
       <box id="hotbar" class="hotbar" style="display: flex">
