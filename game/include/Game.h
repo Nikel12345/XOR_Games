@@ -22,8 +22,6 @@ private:
 	InputManager* input;
 
 	EngineContext* ctx;
-	std::vector<InputManager::KeyEvent> key_events_scratch;
-	std::vector<SDL_Scancode> held_keys_scratch;
 
 	void UpdateKeyboardControls();
 	void UpdateUIHover();

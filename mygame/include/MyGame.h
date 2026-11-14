@@ -51,6 +51,4 @@ private:
 	bool     carrying = false;
 	uint32_t carried  = 0;
 
-	std::vector<InputManager::KeyEvent> key_events_scratch;
-	std::vector<SDL_Scancode>           held_keys_scratch;
 };

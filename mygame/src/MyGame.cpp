@@ -119,7 +119,7 @@ SDL_AppResult MyGame::MainIterate()
     // апдейтер губки раз в секунду логирует смещение до неё — живая проверка разности адресов;
     // в сцене Мандельброта апдейтер губки не зарегистрирован — вызов безвреден). Остальной
     // ввод — непрерывный, на удержании ниже.
-    input->DrainKeyEvents(key_events_scratch);
+    const InputSnapshot& snapshot = input->GetSDL_Input();
 
     Camera* camera = cameraManager->GetActiveCamera();
     // Снимаем один раз на тик: внутри тика ответ редактора не меняется (его кадр идёт на
@@ -127,13 +127,15 @@ SDL_AppResult MyGame::MainIterate()
     const bool ui_mouse    = UI_ImGui::WantCaptureMouse();
     const bool ui_keyboard = UI_ImGui::WantCaptureKeyboard();
 
-    float wheel = input->ConsumeWheelDelta();
+    float wheel = 0.0f;
+    for (const InputEvent& e : snapshot.events)
+        if (e.sdl.type == SDL_EVENT_MOUSE_WHEEL) wheel += e.sdl.wheel.y;
     if (wheel != 0.0f && !ui_mouse) {
         camera->SpeedChange(wheel);   // щелчки колеса; шаг мультипликативный (см. Camera::SPEED_STEP)
     }
-    mouse_x = input->MouseX();
-    mouse_y = input->MouseY();
-    bool rotate = input->IsMouseButtonDown(SDL_BUTTON_LEFT) && !ui_mouse;
+    mouse_x = snapshot.mouse_x;
+    mouse_y = snapshot.mouse_y;
+    bool rotate = (snapshot.mouse_buttons & SDL_BUTTON_LMASK) != 0 && !ui_mouse;
     camera->RotateView(mouse_x, mouse_y, rotate);
 
     input->ExecuteCommands(ctx);
@@ -150,8 +152,7 @@ SDL_AppResult MyGame::MainIterate()
         glm::vec3 camMove(0.0f);   // x: лево/право, y: верх/низ, z: вперёд/назад
         bool camMoved = false;
 
-        input->SnapshotHeldKeys(held_keys_scratch);
-        for (SDL_Scancode sc : held_keys_scratch) {
+        for (SDL_Scancode sc : snapshot.held_keys) {
             switch (sc) {
             case SDL_SCANCODE_LEFT:   camMove.x -= camSpeed; camMoved = true; break;
             case SDL_SCANCODE_RIGHT:  camMove.x += camSpeed; camMoved = true; break;
@@ -182,9 +183,9 @@ SDL_AppResult MyGame::MainIterate()
         // в ForEach-контуре ниже); выбор ЗАБИРАЕТСЯ у UI — гизмо гаснет само. Отпуск кладёт
         // куб в мир заново спавн-позой — личная логика масштаба доводит размер под окружение.
         if (!ui_keyboard) {
-            for (const InputManager::KeyEvent& e : key_events_scratch) {
-                if (!e.down) continue;
-                if (e.scancode == SDL_SCANCODE_N) {
+            for (const InputEvent& e : snapshot.events) {
+                if (e.sdl.type != SDL_EVENT_KEY_DOWN || e.sdl.key.repeat) continue;
+                if (e.sdl.key.scancode == SDL_SCANCODE_N) {
                     const FractalUpdateSet::FractalPos& cam = FractalUpdateSet::MengerCameraPos();
                     FractalUpdateSet::FractalPos p = cam;
                     p.local += glm::dvec3(camera->GetForward()) * (1.5 * cam.sigma);
@@ -198,7 +199,7 @@ SDL_AppResult MyGame::MainIterate()
                     SDL_Log("Anchored cube spawned: depth=%d sigma=%.4f",
                         (int)cam.addr.size(), 0.5 * cam.sigma);
                 }
-                else if (e.scancode == SDL_SCANCODE_G) {
+                else if (e.sdl.key.scancode == SDL_SCANCODE_G) {
                     SceneData* scene = objectManager->GetActiveScene();
                     if (!carrying) {
                         const std::vector<uint32_t> sel = UI_ImGui::GetSelectedEntities();
@@ -360,8 +361,8 @@ SDL_AppResult MyGame::MainIterate()
 
     // B — дебаг-закладка позиции (после MengerTick: состояние тика уже свежее).
     if (!ui_keyboard) {
-        for (const InputManager::KeyEvent& e : key_events_scratch) {
-            if (e.down && e.scancode == SDL_SCANCODE_B)
+        for (const InputEvent& e : snapshot.events) {
+            if (e.sdl.type == SDL_EVENT_KEY_DOWN && !e.sdl.key.repeat && e.sdl.key.scancode == SDL_SCANCODE_B)
                 FractalUpdateSet::MengerBookmarkHere();
         }
     }
