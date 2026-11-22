@@ -3,13 +3,11 @@
 #include "FractalUpdateSet.h"
 #include "EngineContext.h"
 #include "ShaderManager.h"
-#include "DefaultRenderPassSet.h"   // RP::LightCountPushData
 
 // Единая точка регистрации СВОИХ push-констант — ОДИН РАЗ на инициализации (см. заголовок).
 // Sp приезжают из shaders.json своей сцены; какая из них загружена сейчас — здесь не важно.
 void FractalShaderSet::RegisterShaderFuncs(EngineContext* ctx)
 {
-    namespace RP = DefaultRenderPassNamespace;
     ShaderManager* sm = ctx->GetShaderManager();
 
     // Маркеры — в menger.frag и mandelbrot.frag. Данные фоны строят сами (время/итерации),

@@ -18,7 +18,7 @@ namespace
     constexpr const char* SCENE_COLOR_ATLAS     = "scene_hdr";
     constexpr const char* SCENE_EMISSION_ATLAS  = "scene_emission";
 
-    struct alignas(16) LensCountPushData {
+    struct alignas(16) LensCountPassState {
         uint32_t lens_count;
         uint32_t padding[3];
     };
@@ -99,7 +99,7 @@ void GravitationalLensPassSet::SetPasses(EngineContext* ctx, uint32_t base_width
         [gravitational_lens_data, buffer_manager, scene_color, scene_emission, lensed_color, lensed_emission]
         (SDL_GPUCommandBuffer* command_buffer, PassManager* passes, ComputePassStep& step, uint8_t pass_frame)
     {
-        LensCountPushData* push_data = step.State<LensCountPushData>();
+        LensCountPassState* push_data = step.State<LensCountPassState>();
         if (!push_data) return;
         push_data->lens_count = gravitational_lens_data->AskLensCount(pass_frame);
         if (push_data->lens_count == 0) return;
@@ -115,10 +115,10 @@ void GravitationalLensPassSet::SetPasses(EngineContext* ctx, uint32_t base_width
     },
         PassAnchor::After(RP::AO_PASS));
     if (!lens_step) return;
-    SetPassState(lens_step, LensCountPushData{});
+    SetPassState(lens_step, LensCountPassState{});
 
-    shader_manager->RegisterPushKind<LensCountPushData>("lens_count",
-        [](const PushConstantBinder& binder, LensCountPushData push_data) { binder.Push(push_data); });
+    shader_manager->RegisterPushKind<LensCountPassState>("lens_count",
+        [](const PushConstantBinder& binder, LensCountPassState push_data) { binder.Push(push_data); });
     shader_manager->CreateDispatchInstruction<RP::DummyDispatchData>(LENS_PROGRAM,
         [lensed_color](DispatchSizeBinder& binder, RP::DummyDispatchData) {
             binder.Dispatch(lensed_color->width, lensed_color->height);
