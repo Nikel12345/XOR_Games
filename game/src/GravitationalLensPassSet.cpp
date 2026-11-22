@@ -117,7 +117,7 @@ void GravitationalLensPassSet::SetPasses(EngineContext* ctx, uint32_t base_width
     if (!lens_step) return;
     SetPassState(lens_step, LensCountPushData{});
 
-    shader_manager->CreateComputePushInstruction<LensCountPushData>(LENS_PROGRAM,
+    shader_manager->RegisterPushKind<LensCountPushData>("lens_count",
         [](const PushConstantBinder& binder, LensCountPushData push_data) { binder.Push(push_data); });
     shader_manager->CreateDispatchInstruction<RP::DummyDispatchData>(LENS_PROGRAM,
         [lensed_color](DispatchSizeBinder& binder, RP::DummyDispatchData) {

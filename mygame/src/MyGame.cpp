@@ -50,8 +50,8 @@ SDL_AppResult MyGame::MainInit()
     );
 
     // Сцена = выбор фрактала. Всё сценозависимое — буфер кадра (CreateBufferData) и его
-    // апдейтер (FractalUpdateSet) — под if'ом с её именем (пуши шейдеров уже нет: она
-    // находит свой sp по имени сама, см. RegisterShaderFuncs). Буфер — ДО LoadScene: sp из манифеста сцены ссылается на него по имени,
+    // апдейтер (FractalUpdateSet) — под if'ом с её именем (пушей здесь нет: их находит маркер
+    // шейдера сцены, см. RegisterShaderFuncs). Буфер — ДО LoadScene: sp из манифеста сцены ссылается на него по имени,
     // резолв идёт по уже существующим. Рендер-ресурсы (vs/fs/sp/материал) — в манифестах.
     const std::string scene_name = "scene_fractal";
     BufferManager* bm = ctx->GetBufferManager();
@@ -73,10 +73,8 @@ SDL_AppResult MyGame::MainInit()
         FractalUpdateSet::SetMandelbrotOrbitUpdater(ctx);
     }
 
-    // Push-константы sp — ИНСТРУКЦИИ ПО ИМЕНИ в реестре ShaderManager (как resize-инструкции
-    // атласов): регистрируем ДО первого LoadScene, а вешает их на sp сам движок — и на создании
-    // программы, и общим проходом в конце каждой загрузки. Имя сцены сюда не идёт: функции
-    // фракталов названы по своим sp и находят их сами.
+    // Функции пушей — по именам маркеров, поэтому вне if'а сцены: каждую берёт та сцена, чей
+    // шейдер несёт её маркер.
     FractalShaderSet::RegisterShaderFuncs(ctx);
 
     objectManager->CreateScene(scene_name);

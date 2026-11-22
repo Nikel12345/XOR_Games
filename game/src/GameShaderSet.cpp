@@ -6,9 +6,7 @@
 
 void GameShaderSet::RegisterShaderFuncs(EngineContext* ctx, GravityCenterDataModule* gravity_center_data)
 {
-    // Типовой пуш: его получает любая программа, чей шейдер несёт маркер //@push gravity_centers
-    // (shaders/emission_gravity.hlsl) — все уровни LOD светящегося материала разом.
-    ctx->GetShaderManager()->RegisterPushKind("gravity_centers", PushStage::Fragment,
+    ctx->GetShaderManager()->RegisterPushKind("gravity_centers",
         [gravity_center_data](const PushConstantBinder& binder, const PushInput&) {
             binder.Push(GravityCenterCountPushData{ gravity_center_data->AskCenterCount(binder.frame), {} });
         });

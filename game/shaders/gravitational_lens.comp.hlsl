@@ -30,6 +30,7 @@ RWTexture2D<float4> u_lensed_color    : register(u0, space1);
 [[vk::image_format("rgba16f")]]
 RWTexture2D<float4> u_lensed_emission : register(u1, space1);
 
+//@push lens_count
 cbuffer GravitationalLensBlock : register(b0, space2)
 {
     uint  lens_count;

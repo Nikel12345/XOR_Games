@@ -12,19 +12,15 @@ void FractalShaderSet::RegisterShaderFuncs(EngineContext* ctx)
     namespace RP = DefaultRenderPassNamespace;
     ShaderManager* sm = ctx->GetShaderManager();
 
-    // Пуши движковых sp (ShadowCaster/Wireframe) регистрирует сам движок вместе с их
-    // созданием — Engine::InitDefaultShaders. Игре остаются только её собственные.
-    //
-    // Фрактальные фоны: у каждой сцены свой sp, имена разные — регистрируем обе функции разом,
-    // разбор имени сцены больше не нужен. Данные эти sp строят сами (время/итерации), состояние
-    // прохода им не нужно — берём сырую форму и raw игнорируем (fragment slot 0 → b0, space3).
-    sm->CreatePushInstruction("Fractal", PushStage::Fragment, [](const PushConstantBinder& b, const PushInput&) {
+    // Маркеры — в menger.frag и mandelbrot.frag. Данные фоны строят сами (время/итерации),
+    // состояние прохода им не нужно.
+    sm->RegisterPushKind("fractal", [](const PushConstantBinder& b, const PushInput&) {
         FractalUpdateSet::FractalPushData d{};   // max_steps по умолчанию — потолок рэймарча
         d.time = (float)SDL_GetTicks() / 1000.0f;
         b.Push(d);
     });
 
-    sm->CreatePushInstruction("Mandelbrot", PushStage::Fragment, [](const PushConstantBinder& b, const PushInput&) {
+    sm->RegisterPushKind("mandelbrot", [](const PushConstantBinder& b, const PushInput&) {
         FractalUpdateSet::FractalPushData d{};
         d.time = (float)SDL_GetTicks() / 1000.0f;
         // Потолок итераций пикселя = длина референс-орбиты: глубже неё дельты всё
@@ -34,6 +30,5 @@ void FractalShaderSet::RegisterShaderFuncs(EngineContext* ctx)
     });
 
     // AnchorObject (кубы-якоря на движковой лайтинг-базе) тут НЕ значится намеренно: счётчик
-    // светов приезжает ему типовым пушем — маркер стоит в движковом прологе, который его fs
-    // включает. Регистрировать по имени программы нужно только СВОИ константы, как выше.
+    // светов приезжает ему по маркеру движкового пролога, который его fs включает.
 }

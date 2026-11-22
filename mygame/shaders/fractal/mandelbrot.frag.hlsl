@@ -40,6 +40,7 @@ SamplerState u_envSampler : register(s1, space2);
 StructuredBuffer<float2> Orbit : register(t2, space2);
 
 // Push-константы sp "Mandelbrot" (fragment слот 0). Раскладка = FractalPushData (FractalUpdateSet.h).
+//@push mandelbrot
 cbuffer FractalParams : register(b0, space3)
 {
     float time;       // анимация палитры

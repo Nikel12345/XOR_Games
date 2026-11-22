@@ -44,6 +44,7 @@ struct CameraData { float4x4 view; float4x4 proj; };
 StructuredBuffer<CameraData> Camera : register(t3, space2);
 
 // Push-константы sp "Fractal" (fragment слот 0). Раскладка = FractalPushData (mygame/FractalBackground.h).
+//@push fractal
 cbuffer FractalParams : register(b0, space3)
 {
     float time;        // медленное вращение источника света
