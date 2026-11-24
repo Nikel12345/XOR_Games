@@ -25,7 +25,7 @@ void SandboxScene::CreateDebugColliders(EngineContext* ctx, const SceneName& sce
         *objectManager, scene,
         [mm](ModelId id) -> std::vector<Collider> {
             std::vector<Collider> boxes;
-            const ModelData* model = mm->FindModel(id);
+            const ModelData* model = mm->GetModel(id, true);
             if (!model) return boxes;
             boxes.reserve(model->submeshes.size());
             for (const SubMeshData& sm : model->submeshes)
