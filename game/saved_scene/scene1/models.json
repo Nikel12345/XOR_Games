@@ -232,8 +232,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building1_v.bin",
-                    "index": "models/buildings/building1_i.bin",
+                    "model": "building1",
                     "switch": 128.0
                 }
             ]
@@ -246,8 +245,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building2_v.bin",
-                    "index": "models/buildings/building2_i.bin",
+                    "model": "building2",
                     "switch": 128.0
                 }
             ]
@@ -260,8 +258,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building3_v.bin",
-                    "index": "models/buildings/building3_i.bin",
+                    "model": "building3",
                     "switch": 128.0
                 }
             ]
@@ -274,8 +271,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building4_v.bin",
-                    "index": "models/buildings/building4_i.bin",
+                    "model": "building4",
                     "switch": 128.0
                 }
             ]
@@ -288,8 +284,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building5_v.bin",
-                    "index": "models/buildings/building5_i.bin",
+                    "model": "building5",
                     "switch": 128.0
                 }
             ]
@@ -302,8 +297,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building6_v.bin",
-                    "index": "models/buildings/building6_i.bin",
+                    "model": "building6",
                     "switch": 128.0
                 }
             ]
@@ -316,8 +310,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building7_v.bin",
-                    "index": "models/buildings/building7_i.bin",
+                    "model": "building7",
                     "switch": 128.0
                 }
             ]
@@ -330,8 +323,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building8_v.bin",
-                    "index": "models/buildings/building8_i.bin",
+                    "model": "building8",
                     "switch": 128.0
                 }
             ]
@@ -344,8 +336,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building9_v.bin",
-                    "index": "models/buildings/building9_i.bin",
+                    "model": "building9",
                     "switch": 128.0
                 }
             ]
@@ -358,8 +349,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building10_v.bin",
-                    "index": "models/buildings/building10_i.bin",
+                    "model": "building10",
                     "switch": 128.0
                 }
             ]
@@ -372,8 +362,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building11_v.bin",
-                    "index": "models/buildings/building11_i.bin",
+                    "model": "building11",
                     "switch": 128.0
                 }
             ]
@@ -386,8 +375,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building12_v.bin",
-                    "index": "models/buildings/building12_i.bin",
+                    "model": "building12",
                     "switch": 128.0
                 }
             ]
@@ -400,8 +388,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building13_v.bin",
-                    "index": "models/buildings/building13_i.bin",
+                    "model": "building13",
                     "switch": 128.0
                 }
             ]
@@ -414,8 +401,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building14_v.bin",
-                    "index": "models/buildings/building14_i.bin",
+                    "model": "building14",
                     "switch": 128.0
                 }
             ]
@@ -428,8 +414,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building15_v.bin",
-                    "index": "models/buildings/building15_i.bin",
+                    "model": "building15",
                     "switch": 128.0
                 }
             ]
@@ -442,8 +427,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building16_v.bin",
-                    "index": "models/buildings/building16_i.bin",
+                    "model": "building16",
                     "switch": 128.0
                 }
             ]
@@ -456,8 +440,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building17_v.bin",
-                    "index": "models/buildings/building17_i.bin",
+                    "model": "building17",
                     "switch": 128.0
                 }
             ]
@@ -470,8 +453,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building18_v.bin",
-                    "index": "models/buildings/building18_i.bin",
+                    "model": "building18",
                     "switch": 128.0
                 }
             ]
@@ -484,8 +466,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building19_v.bin",
-                    "index": "models/buildings/building19_i.bin",
+                    "model": "building19",
                     "switch": 128.0
                 }
             ]
@@ -498,8 +479,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building20_v.bin",
-                    "index": "models/buildings/building20_i.bin",
+                    "model": "building20",
                     "switch": 128.0
                 }
             ]
@@ -512,8 +492,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building21_v.bin",
-                    "index": "models/buildings/building21_i.bin",
+                    "model": "building21",
                     "switch": 128.0
                 }
             ]
@@ -526,8 +505,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building22_v.bin",
-                    "index": "models/buildings/building22_i.bin",
+                    "model": "building22",
                     "switch": 128.0
                 }
             ]
@@ -540,8 +518,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building23_v.bin",
-                    "index": "models/buildings/building23_i.bin",
+                    "model": "building23",
                     "switch": 128.0
                 }
             ]
@@ -554,8 +531,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building24_v.bin",
-                    "index": "models/buildings/building24_i.bin",
+                    "model": "building24",
                     "switch": 128.0
                 }
             ]
@@ -568,8 +544,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building25_v.bin",
-                    "index": "models/buildings/building25_i.bin",
+                    "model": "building25",
                     "switch": 128.0
                 }
             ]
@@ -582,8 +557,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building26_v.bin",
-                    "index": "models/buildings/building26_i.bin",
+                    "model": "building26",
                     "switch": 128.0
                 }
             ]
@@ -596,8 +570,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building27_v.bin",
-                    "index": "models/buildings/building27_i.bin",
+                    "model": "building27",
                     "switch": 128.0
                 }
             ]
@@ -610,8 +583,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building28_v.bin",
-                    "index": "models/buildings/building28_i.bin",
+                    "model": "building28",
                     "switch": 128.0
                 }
             ]
@@ -624,8 +596,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building29_v.bin",
-                    "index": "models/buildings/building29_i.bin",
+                    "model": "building29",
                     "switch": 128.0
                 }
             ]
@@ -638,8 +609,7 @@
             "pool": "PosUVNorm",
             "lods": [
                 {
-                    "vertex": "models/buildings/building30_v.bin",
-                    "index": "models/buildings/building30_i.bin",
+                    "model": "building30",
                     "switch": 128.0
                 }
             ]

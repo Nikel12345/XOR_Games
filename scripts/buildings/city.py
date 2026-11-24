@@ -248,8 +248,7 @@ def sync_models():
             ("anchor", 0),
             ("pool", "PosUVNorm"),
             ("lods", [collections.OrderedDict([
-                ("vertex", "%s/%s_v.bin" % (rel, name)),
-                ("index", "%s/%s_i.bin" % (rel, name)),
+                ("model", name),
                 ("switch", DETAIL_HIDE_PX),
             ])]),
         ])
