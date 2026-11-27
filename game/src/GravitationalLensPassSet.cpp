@@ -76,7 +76,7 @@ void GravitationalLensPassSet::SetPasses(EngineContext* ctx, uint32_t base_width
     TextureAtlas* scene_color    = ctx->GetTextureAtlas(SCENE_COLOR_ATLAS);
     TextureAtlas* scene_emission = ctx->GetTextureAtlas(SCENE_EMISSION_ATLAS);
     if (!scene_color || !scene_emission) {
-        SDL_Log("GravitationalLensPassSet::SetPasses: scene targets are missing - lens is not created");
+        Log::Warn("GravitationalLensPassSet::SetPasses: scene targets are missing - lens is not created");
         return;
     }
 

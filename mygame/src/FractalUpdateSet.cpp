@@ -166,7 +166,7 @@ static void FoldUpToRoot(FractalPos& fp)
 	fp.sigma *= std::pow(3.0, -(double)fp.addr.size());   // s неизменен: σ·3^-d → σ' при d=0
 	fp.local = q;
 	fp.addr.clear();
-	SDL_Log("Fractal: left the root cube at depth - folded to root frame");
+	Log::Info("Fractal: left the root cube at depth - folded to root frame");
 }
 
 // Потолок глубины якоря ОТ АДРЕСА — фикс «телепорта в стену» при бесконечном подлёте к грани.
@@ -225,7 +225,7 @@ static void SelfTestDiff()
 	                      const glm::dvec3& off, double scale) {
 		const bool ok = glm::length(got.offset - off) < 1e-9 &&
 		                std::abs(got.scale / scale - 1.0) < 1e-12;
-		SDL_Log("FractalPos self-test %-11s %s: off=(%.6g, %.6g, %.6g) scale=%.6g",
+		Log::Info("FractalPos self-test {:<11} {}: off=({:.6g}, {:.6g}, {:.6g}) scale={:.6g}",
 			name, ok ? "PASS" : "FAIL",
 			got.offset.x, got.offset.y, got.offset.z, got.scale);
 	};
@@ -254,7 +254,7 @@ void MengerBookmarkHere()
 {
 	g_bookmark = g_cam;
 	g_bookmark_set = true;
-	SDL_Log("Fractal bookmark set: depth=%d sigma=%.4f local=(%.4f, %.4f, %.4f)",
+	Log::Info("Fractal bookmark set: depth={} sigma={:.4f} local=({:.4f}, {:.4f}, {:.4f})",
 		(int)g_cam.addr.size(), g_cam.sigma, g_cam.local.x, g_cam.local.y, g_cam.local.z);
 }
 
@@ -491,7 +491,7 @@ void SetMengerFrameUpdater(EngineContext* ctx)
 		if (g_bookmark_set && ++g_bookmark_tick >= 60) {
 			g_bookmark_tick = 0;
 			const FractalOffset off = DiffFractalPos(g_bookmark, g_cam);
-			SDL_Log("Bookmark: off=(%.6g, %.6g, %.6g) |off|=%.6g cam-units, scale=%.6g (bm d=%d, cam d=%d)",
+			Log::Info("Bookmark: off=({:.6g}, {:.6g}, {:.6g}) |off|={:.6g} cam-units, scale={:.6g} (bm d={}, cam d={})",
 				off.offset.x, off.offset.y, off.offset.z, glm::length(off.offset), off.scale,
 				(int)g_bookmark.addr.size(), (int)g_cam.addr.size());
 		}

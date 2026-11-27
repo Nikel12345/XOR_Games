@@ -194,7 +194,7 @@ SDL_AppResult MyGame::MainIterate()
                         PositionProxy16{ 0,0,0,0,  0,0,0,0,  0,0,0,0,  0,0,0,1 },
                         GeneratedComponent{},
                         FractalUpdateSet::FractalAnchorComponent{ std::move(p) });
-                    SDL_Log("Anchored cube spawned: depth=%d sigma=%.4f",
+                    Log::Info("Anchored cube spawned: depth={} sigma={:.4f}",
                         (int)cam.addr.size(), 0.5 * cam.sigma);
                 }
                 else if (e.sdl.key.scancode == SDL_SCANCODE_G) {
@@ -208,7 +208,7 @@ SDL_AppResult MyGame::MainIterate()
                                 // ориентация и пропорции (rot/model_scale) сохраняются.
                                 carried  = sel.front();
                                 carrying = true;
-                                SDL_Log("Carry: grabbed entity %u", carried);
+                                Log::Info("Carry: grabbed entity {}", carried);
                             }
                             else UI_ImGui::SetSelectedEntities(sel);   // не якорёный (скайбокс) — вернуть выбор
                         }
@@ -227,7 +227,7 @@ SDL_AppResult MyGame::MainIterate()
                         }
                         carrying = false;
                         UI_ImGui::SetSelectedEntities({ carried });   // выбор обратно — гизмо оживает
-                        SDL_Log("Carry: dropped entity %u at depth=%d", carried,
+                        Log::Info("Carry: dropped entity {} at depth={}", carried,
                             (int)FractalUpdateSet::MengerCameraPos().addr.size());
                     }
                 }
