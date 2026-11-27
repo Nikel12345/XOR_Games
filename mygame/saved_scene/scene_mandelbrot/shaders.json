@@ -33,7 +33,6 @@
                 "depth_test": true,
                 "depth_write": false,
                 "depth_compare": 4,
-                "stencil_test": false,
                 "color_blend": false,
                 "bias_enable": false,
                 "bias_constant": 0.0,
