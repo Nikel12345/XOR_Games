@@ -20,9 +20,9 @@ void GravitationalLensDataModule::Stamp(ObjectManager* object_manager, uint8_t s
         const Positions& positions = position.container();
         const size_t row = position.i();
         GravitationalLensGpu& gpu_lens = slot_lenses.emplace_back();
-        gpu_lens.world_center[0] = positions.w[row];
-        gpu_lens.world_center[1] = positions.d[row];
-        gpu_lens.world_center[2] = positions.h[row];
+        gpu_lens.world_center[0] = positions.x[row];
+        gpu_lens.world_center[1] = positions.y[row];
+        gpu_lens.world_center[2] = positions.z[row];
         gpu_lens.schwarzschild_radius = lens.schwarzschild_radius;
         gpu_lens.inner_radius = lens.inner_radius;
     });

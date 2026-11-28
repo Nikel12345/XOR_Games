@@ -183,7 +183,7 @@ void Game::UpdateKeyboardControls()
     const float lightSpeed = 0.1f;
 
     glm::vec3 camMove(0.0f);     // x: лево/право, y: верх/низ, z: вперёд/назад
-    glm::vec3 lightMove(0.0f);   // x: P.w, y: P.h, z: P.d
+    glm::vec3 lightMove(0.0f);
     bool camMoved = false;
     bool lightMoved = false;
 
@@ -217,14 +217,14 @@ void Game::UpdateKeyboardControls()
         {
             Positions& P = pos_el.container();
             size_t i = pos_el.i();
-            P.w[i] += lightMove.x; P.h[i] += lightMove.y; P.d[i] += lightMove.z;
+            P.x[i] += lightMove.x; P.z[i] += lightMove.y; P.y[i] += lightMove.z;
         });
         objectManager->ForEach<Positions, SphereLightComponent>(scene,
             [lightMove](SoAElement<Positions> pos_el, SphereLightComponent&)
         {
             Positions& P = pos_el.container();
             size_t i = pos_el.i();
-            P.w[i] += lightMove.x; P.h[i] += lightMove.y; P.d[i] += lightMove.z;
+            P.x[i] += lightMove.x; P.z[i] += lightMove.y; P.y[i] += lightMove.z;
         });
     }
 }

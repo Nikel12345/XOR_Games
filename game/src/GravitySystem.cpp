@@ -50,7 +50,7 @@ void GravitySystem::SimulateGravity(ObjectManager* om, SceneData* scene, float s
     {
         Positions& P = pos_el.container();
         const size_t i = pos_el.i();
-        gravity_sources.push_back({ P.w[i], P.d[i], P.h[i], G.gm, G.id,
+        gravity_sources.push_back({ P.x[i], P.y[i], P.z[i], G.gm, G.id,
                                     std::max(G.core_radius * G.core_radius, kGravSoft2) });
     });
 
@@ -68,9 +68,9 @@ void GravitySystem::SimulateGravity(ObjectManager* om, SceneData* scene, float s
         const int n = static_cast<int>(ents.size());
         if (n == 0) return;
 
-        float* __restrict pw = P.w.data();
-        float* __restrict pd = P.d.data();
-        float* __restrict ph = P.h.data();
+        float* __restrict px = P.x.data();
+        float* __restrict py = P.y.data();
+        float* __restrict pz = P.z.data();
         float* __restrict vx = V.x.data();
         float* __restrict vy = V.y.data();
         float* __restrict vz = V.z.data();
@@ -83,7 +83,7 @@ void GravitySystem::SimulateGravity(ObjectManager* om, SceneData* scene, float s
             const float sx = s.x, sy = s.y, sz = s.z, gm = s.gm, r2_floor = s.r2_floor;
             VEC_HOT("gravity_step");
             for (int i = 0; i < n; ++i) {
-                const float dx = sx - pw[i], dy = sy - pd[i], dz = sz - ph[i];
+                const float dx = sx - px[i], dy = sy - py[i], dz = sz - pz[i];
                 const float rr = dx * dx + dy * dy + dz * dz;
                 // Зажим = max, его векторизатор берёт. Внутри шара r2 = R^2, и k*d = gm*d/R^3 —
                 // ровно линейное ускорение однородного шара; снаружи прежнее gm/r^2.
@@ -95,12 +95,11 @@ void GravitySystem::SimulateGravity(ObjectManager* om, SceneData* scene, float s
             }
         }
 
-        // Позиции (wdh) скоростями (xyz)
         VEC_HOT("integrate_positions");
         for (int i = 0; i < n; ++i) {
-            pw[i] += vx[i] * dt;
-            pd[i] += vy[i] * dt;
-            ph[i] += vz[i] * dt;
+            px[i] += vx[i] * dt;
+            py[i] += vy[i] * dt;
+            pz[i] += vz[i] * dt;
         }
     });
 }
@@ -123,11 +122,11 @@ void GravitySystem::ReturnJets(ObjectManager* om, SceneData* scene, float return
         for (const GravitySource& c : gravity_sources) {
             for (size_t i = 0; i < n; ++i) {
                 if (J[i].center != c.id) continue;
-                const float dx = P.w[i] - c.x, dy = P.d[i] - c.y, dz = P.h[i] - c.z;
+                const float dx = P.x[i] - c.x, dy = P.y[i] - c.y, dz = P.z[i] - c.z;
                 if (dx * dx + dy * dy + dz * dz <= return2) continue;
-                P.w[i] = c.x;
-                P.d[i] = c.y;
-                P.h[i] = c.z;
+                P.x[i] = c.x;
+                P.y[i] = c.y;
+                P.z[i] = c.z;
             }
         }
     });

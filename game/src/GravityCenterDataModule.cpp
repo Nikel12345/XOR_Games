@@ -20,9 +20,9 @@ void GravityCenterDataModule::Stamp(ObjectManager* object_manager, uint8_t slot)
         const Positions& positions = position.container();
         const size_t row = position.i();
         GravityCenterGpu& gpu_center = slot_centers.emplace_back();
-        gpu_center.world_center[0] = positions.w[row];
-        gpu_center.world_center[1] = positions.d[row];
-        gpu_center.world_center[2] = positions.h[row];
+        gpu_center.world_center[0] = positions.x[row];
+        gpu_center.world_center[1] = positions.y[row];
+        gpu_center.world_center[2] = positions.z[row];
     });
 }
 

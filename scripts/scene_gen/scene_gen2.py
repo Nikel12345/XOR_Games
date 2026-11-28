@@ -191,14 +191,15 @@ LIGHT_CASCADE_RATIO = 3.0
 SCENE_DIR = os.path.join("..", "..", "game", "saved_scene", "scene1M")
 OUTPUT_NAME = "scene.sheaf"
 
-# Имена 16 колонок Transform (row-major 4x4; трансляция в w/d/h — индексы 3/7/11).
 # Порядок = порядок полей в ComponentSerializer.cpp (реестр Transform).
-TRANSFORM_COLS = ["x", "y", "z", "w", "a", "b", "c", "d",
-                  "e", "f", "g", "h", "i", "j", "k", "l"]
+TRANSFORM_COLS = ["scale_x", "rot_xy", "rot_xz", "last_row_x",
+                  "rot_yx", "scale_y", "rot_yz", "last_row_y",
+                  "rot_zx", "rot_zy", "scale_z", "last_row_z",
+                  "x", "y", "z", "last_row_w"]
 
 
 # ============================================================================
-#  Математика матриц (движок ждёт 4x4 row-major, трансляция в индексах 3/7/11)
+#  Математика матриц
 # ============================================================================
 def _rot_x(t):
     c, s = math.cos(t), math.sin(t)
@@ -220,14 +221,14 @@ def _mul3(a, b):
 
 
 def make_transform(pos, rot3x3, scale):
-    """Собирает 16 float (row-major) из позиции, поворота 3x3 и равномерного масштаба."""
+    """Собирает 16 float по столбцам из позиции, поворота 3x3 и равномерного масштаба."""
     x, y, z = pos
     m = [[rot3x3[r][c] * scale for c in range(3)] for r in range(3)]
     return [
-        m[0][0], m[0][1], m[0][2], x,
-        m[1][0], m[1][1], m[1][2], y,
-        m[2][0], m[2][1], m[2][2], z,
-        0.0,     0.0,     0.0,     1.0,
+        m[0][0], m[1][0], m[2][0], 0.0,
+        m[0][1], m[1][1], m[2][1], 0.0,
+        m[0][2], m[1][2], m[2][2], 0.0,
+        x,       y,       z,       1.0,
     ]
 
 

@@ -103,7 +103,7 @@ SDL_AppResult MyGame::MainInit()
         ctx->CreateEntity(scene_name,
             RenderableProxy::Single(ctx->GetModelManager()->InternModel(kAnchorModel),
                                     { ctx->GetMaterialManager()->InternMaterial(kAnchorMaterial) }),
-            PositionProxy16{ 0,0,0,0,  0,0,0,0,  0,0,0,0,  0,0,0,1 },
+            PositionProxy16{ .scale_x = 0, .scale_y = 0, .scale_z = 0 },
             GeneratedComponent{},
             FractalUpdateSet::FractalAnchorComponent{ root_pos });
     }
@@ -191,7 +191,7 @@ SDL_AppResult MyGame::MainIterate()
                     ctx->CreateEntity("scene_fractal",
                         RenderableProxy::Single(ctx->GetModelManager()->InternModel(kAnchorModel),
                                                 { ctx->GetMaterialManager()->InternMaterial(kAnchorMaterial) }),
-                        PositionProxy16{ 0,0,0,0,  0,0,0,0,  0,0,0,0,  0,0,0,1 },
+                        PositionProxy16{ .scale_x = 0, .scale_y = 0, .scale_z = 0 },
                         GeneratedComponent{},
                         FractalUpdateSet::FractalAnchorComponent{ std::move(p) });
                     Log::Info("Anchored cube spawned: depth={} sigma={:.4f}",
@@ -269,10 +269,10 @@ SDL_AppResult MyGame::MainIterate()
                 const glm::mat3 R = W * glm::mat3_cast(hud_rot);
                 const glm::mat3 m(R[0] * cs.x, R[1] * cs.y, R[2] * cs.z);
                 const glm::vec3 t = W * hud_pos;
-                P.x[i] = m[0].x; P.y[i] = m[1].x; P.z[i] = m[2].x; P.w[i] = t.x;
-                P.a[i] = m[0].y; P.b[i] = m[1].y; P.c[i] = m[2].y; P.d[i] = t.y;
-                P.e[i] = m[0].z; P.f[i] = m[1].z; P.g[i] = m[2].z; P.h[i] = t.z;
-                P.i[i] = 0.0f;   P.j[i] = 0.0f;   P.k[i] = 0.0f;   P.l[i] = 1.0f;
+                P.scale_x[i] = m[0].x; P.rot_xy[i]  = m[0].y; P.rot_xz[i]  = m[0].z; P.last_row_x[i] = 0.0f;
+                P.rot_yx[i]  = m[1].x; P.scale_y[i] = m[1].y; P.rot_yz[i]  = m[1].z; P.last_row_y[i] = 0.0f;
+                P.rot_zx[i]  = m[2].x; P.rot_zy[i]  = m[2].y; P.scale_z[i] = m[2].z; P.last_row_z[i] = 0.0f;
+                P.x[i]       = t.x;    P.y[i]       = t.y;    P.z[i]       = t.z;    P.last_row_w[i] = 1.0f;
                 a.written_fs = 0.0f;
                 return;
             }
@@ -286,10 +286,10 @@ SDL_AppResult MyGame::MainIterate()
             //     нормы столбцов/written_fs → model_scale, нормированные столбцы → rot.
             if (a.written_fs > 0.0f) {
                 const glm::mat3 m_now(
-                    glm::vec3(P.x[i], P.a[i], P.e[i]),    // столбцы линейной части
-                    glm::vec3(P.y[i], P.b[i], P.f[i]),    // (Positions хранит строки)
-                    glm::vec3(P.z[i], P.c[i], P.g[i]));
-                const glm::vec3 t_now(P.w[i], P.d[i], P.h[i]);
+                    glm::vec3(P.scale_x[i], P.rot_xy[i],  P.rot_xz[i]),
+                    glm::vec3(P.rot_yx[i],  P.scale_y[i], P.rot_yz[i]),
+                    glm::vec3(P.rot_zx[i],  P.rot_zy[i],  P.scale_z[i]));
+                const glm::vec3 t_now(P.x[i], P.y[i], P.z[i]);
                 if (m_now != a.written_m || t_now != a.written_t) {
                     const glm::dvec3 dt = glm::dvec3(t_now) - glm::dvec3(a.written_t);
                     a.pos.local += dt * (a.pos.sigma / (double)a.written_fs);
@@ -345,10 +345,10 @@ SDL_AppResult MyGame::MainIterate()
                 m = glm::mat3(R[0] * cs.x, R[1] * cs.y, R[2] * cs.z);
                 t = glm::vec3(off.offset);
             }
-            P.x[i] = m[0].x; P.y[i] = m[1].x; P.z[i] = m[2].x; P.w[i] = t.x;
-            P.a[i] = m[0].y; P.b[i] = m[1].y; P.c[i] = m[2].y; P.d[i] = t.y;
-            P.e[i] = m[0].z; P.f[i] = m[1].z; P.g[i] = m[2].z; P.h[i] = t.z;
-            P.i[i] = 0.0f;   P.j[i] = 0.0f;   P.k[i] = 0.0f;   P.l[i] = 1.0f;
+            P.scale_x[i] = m[0].x; P.rot_xy[i]  = m[0].y; P.rot_xz[i]  = m[0].z; P.last_row_x[i] = 0.0f;
+            P.rot_yx[i]  = m[1].x; P.scale_y[i] = m[1].y; P.rot_yz[i]  = m[1].z; P.last_row_y[i] = 0.0f;
+            P.rot_zx[i]  = m[2].x; P.rot_zy[i]  = m[2].y; P.scale_z[i] = m[2].z; P.last_row_z[i] = 0.0f;
+            P.x[i]       = t.x;    P.y[i]       = t.y;    P.z[i]       = t.z;    P.last_row_w[i] = 1.0f;
 
             // Кэш записанного — база съёма правки на следующем тике.
             a.written_m  = m;

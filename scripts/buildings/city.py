@@ -69,7 +69,8 @@ LIGHT = collections.OrderedDict([
     ("cascade_count", 4), ("cascade_ratio", 3.15),
 ])
 
-MAT4_KEYS = ("x", "y", "z", "w", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l")
+MAT4_KEYS = ("scale_x", "rot_xy", "rot_xz", "last_row_x", "rot_yx", "scale_y", "rot_yz", "last_row_y",
+             "rot_zx", "rot_zy", "scale_z", "last_row_z", "x", "y", "z", "last_row_w")
 # Дефолт Transform — единичная матрица, как у PositionProxy16 в BaseComponents.h.
 MAT4_DEFAULT = (1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0)
 
@@ -185,13 +186,11 @@ def build_scene(rng):
         parts.append([BUILDING_MATERIALS[i] for i in mat_ids[model]])
         a = 0.5 * math.pi * quarter
         ca, sa = float(round(math.cos(a))), float(round(math.sin(a)))
-        # Матрица row-major, перенос — в четвёртом СТОЛБЦЕ (колонки w/d/h), как её пишет
-        # ObjectManager::SaveScene.
-        row = [ca, 0.0, sa, tx,
-               0.0, 1.0, 0.0, 0.0,
-               -sa, 0.0, ca, tz,
-               0.0, 0.0, 0.0, 1.0]
-        for key, v in zip(MAT4_KEYS, row):
+        matrix = [ca, 0.0, -sa, 0.0,
+                  0.0, 1.0, 0.0, 0.0,
+                  sa, 0.0, ca, 0.0,
+                  tx, 0.0, tz, 1.0]
+        for key, v in zip(MAT4_KEYS, matrix):
             cols[key].append(v)
 
     # Таблицы — по ключу архетипа (имена компонентов по алфавиту через запятую), как их пишет
