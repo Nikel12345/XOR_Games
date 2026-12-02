@@ -1,0 +1,7 @@
+{
+    "vertex_shaders": [],
+    "fragment_shaders": [],
+    "compute_shaders": [],
+    "render_shader_programs": [],
+    "compute_shader_programs": []
+}
