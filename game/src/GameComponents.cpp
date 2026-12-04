@@ -30,4 +30,10 @@ void RegisterGameComponents()
         .add_default = AddDefaultAoS<GravitationalLensComponent>,
         .fields = { FieldSpec::Num("schwarzschild_radius", F32, AOS_NUM(GravitationalLensComponent, schwarzschild_radius), 0, FLT_MAX, 0.1f),
                     FieldSpec::Num("inner_radius", F32, AOS_NUM(GravitationalLensComponent, inner_radius), 0, FLT_MAX, 0.1f) } });
+
+    reg.Register({ .name = "Player", .sig_type = typeid(PlayerComponent),
+        .add_default = AddDefaultAoS<PlayerComponent>,
+        .fields = { FieldSpec::Num("hotbar_slots", U32, AOS_NUM(PlayerComponent, hotbar_slots), 0, 0, 1),
+                    FieldSpec::Num("selected_slot", U32, AOS_NUM(PlayerComponent, selected_slot), 0, 0, 1),
+                    FieldSpec::Str("name", AOS_STR(PlayerComponent, name)) } });
 }

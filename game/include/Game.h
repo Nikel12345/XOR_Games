@@ -5,7 +5,6 @@
 #include "GravitySystem.h"
 #include "GravityCenterDataModule.h"
 #include "GravitationalLensDataModule.h"
-#include "GameUISet.h"
 #include "ResourceId.h"
 
 class Game {
@@ -26,7 +25,7 @@ private:
 	void UpdateKeyboardControls();
 	void UpdateUIHover();
 	void UpdateCursorText();
-	void UpdateHotbar();
+	void UpdatePlayer();
 
 	GravitySystem gravity;
 	GravityCenterDataModule gravity_center_data;
@@ -37,8 +36,7 @@ private:
 	UIVarId hint_display_var;
 	UIVarId slots_var;
 	UIVarId slot_frame_var;
-	HotbarState hotbar;
-	std::string player_name;
+	UIVarId player_name_var;
 
 	float width;
 	float height;

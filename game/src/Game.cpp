@@ -83,6 +83,7 @@ SDL_AppResult Game::MainInit()
     hint_display_var = ctx->GetUIManager()->InternVar("hint_display");
     slots_var        = ctx->GetUIManager()->InternVar("slots");
     slot_frame_var   = ctx->GetUIManager()->InternVar("slot_frame");
+    player_name_var  = ctx->GetUIManager()->InternVar("player_name");
 
     objectManager->CreateScene(kGravityScene);
     ctx->RegisterSceneGenerator(kGravityScene, [this] { GravityScene::CreateModels(ctx); });
@@ -93,7 +94,7 @@ SDL_AppResult Game::MainInit()
     ctx->RegisterSceneGenerator(kSandboxScene, [this] { SandboxScene::CreateUIMaterials(ctx); });
     ctx->RegisterSceneDestructor(kSandboxScene, [this] { SandboxScene::DeleteModels(ctx); });
     ctx->RegisterSceneGenerator(kSandboxScene, [this] { SandboxScene::CreateDebugColliders(ctx, kSandboxScene); });
-    ctx->RegisterSceneGenerator(kSandboxScene, [this] { GameUISet::SetSandboxClicks(ctx, &hotbar, &player_name); });
+    ctx->RegisterSceneGenerator(kSandboxScene, [this] { GameUISet::SetSandboxClicks(ctx); });
 
     ctx->LoadScene(kStartScene);
 
@@ -123,8 +124,11 @@ void Game::UpdateCursorText()
     ui->SetVar(cursor_y_var, safe_sint32(input->GetSDL_Input().mouse_y));
 }
 
-void Game::UpdateHotbar()
+void Game::UpdatePlayer()
 {
+    PlayerComponent* player = GameUISet::FindPlayer(objectManager);
+    if (!player) return;
+
     UI_Manager* ui = ctx->GetUIManager();
     const InputSnapshot& snapshot = input->GetSDL_Input();
     if (!ctx->WantCaptureKeyboard())
@@ -132,13 +136,14 @@ void Game::UpdateHotbar()
             if (event.sdl.type != SDL_EVENT_KEY_DOWN || event.sdl.key.repeat) continue;
             const SDL_Scancode scancode = event.sdl.key.scancode;
             if (scancode >= SDL_SCANCODE_1 && scancode <= SDL_SCANCODE_9)
-                ui->SetVar(slots_var, 1 + safe_i_u32(scancode - SDL_SCANCODE_1));
+                player->hotbar_slots = 1 + safe_i_u32(scancode - SDL_SCANCODE_1);
         }
 
-    const uint32_t slots = GameUISet::HotbarSlots(*ui, slots_var);
-    for (uint32_t slot = 0; slot < slots; ++slot) {
+    ui->SetVar(slots_var, player->hotbar_slots);
+    ui->SetVar(player_name_var, player->name);
+    for (uint32_t slot = 0; slot < player->hotbar_slots; ++slot) {
         const bool hovered = ui->NodeContains(ui->FindNode("slot", { slot }), snapshot.mouse_x, snapshot.mouse_y);
-        ui->SetVar(slot_frame_var, { slot }, hovered || slot == hotbar.selected_slot ? "flex" : "none");
+        ui->SetVar(slot_frame_var, { slot }, hovered || slot == player->selected_slot ? "flex" : "none");
     }
 }
 
@@ -147,7 +152,7 @@ SDL_AppResult Game::MainIterate()
     ctx->GetUIManager()->ExecuteClicks();
     UpdateUIHover();
     UpdateCursorText();
-    UpdateHotbar();
+    UpdatePlayer();
 
     Camera* camera = cameraManager->GetActiveCamera();
     // Снимаем один раз на тик: внутри тика ответ редактора не меняется (его кадр идёт на
