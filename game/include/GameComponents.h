@@ -54,6 +54,8 @@ struct GravitationalLensComponent {
     float inner_radius = 0.0f;
 };
 
+inline constexpr uint32_t kMaxHotbarSlots = 9;
+
 // Игрок песочницы, одна сущность на сцену. UI показывает его через переменные, которые игра пишет
 // отсюда каждый тик: компонент уходит в сейв, а значения переменных сбрасывает пересборка дерева UI.
 struct PlayerComponent {

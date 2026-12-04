@@ -33,7 +33,7 @@ void RegisterGameComponents()
 
     reg.Register({ .name = "Player", .sig_type = typeid(PlayerComponent),
         .add_default = AddDefaultAoS<PlayerComponent>,
-        .fields = { FieldSpec::Num("hotbar_slots", U32, AOS_NUM(PlayerComponent, hotbar_slots), 0, 0, 1),
-                    FieldSpec::Num("selected_slot", U32, AOS_NUM(PlayerComponent, selected_slot), 0, 0, 1),
+        .fields = { FieldSpec::Num("hotbar_slots", U32, AOS_NUM(PlayerComponent, hotbar_slots), 1, kMaxHotbarSlots, 1).Clamp(),
+                    FieldSpec::Num("selected_slot", U32, AOS_NUM(PlayerComponent, selected_slot), 0, kMaxHotbarSlots - 1, 1).Clamp(),
                     FieldSpec::Str("name", AOS_STR(PlayerComponent, name)) } });
 }

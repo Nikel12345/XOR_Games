@@ -7,8 +7,6 @@
 
 void GameUISet::SetSandboxClicks(EngineContext* ctx)
 {
-    constexpr uint32_t kMaxHotbarSlots = 9;
-
     UI_Manager*    ui = ctx->GetUIManager();
     ObjectManager* om = ctx->GetObjectManager();
     ui->OnClick("hover_button", [om](const UIVarKey&) {
